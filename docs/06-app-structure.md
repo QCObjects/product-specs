@@ -49,6 +49,10 @@ myapp/
 
 - `src/js/init.ts` MUST boot exactly one root component; feature code MUST live
   under `src/js/packages/<org>.<app>.*` namespaces.
+- Feature code MAY instead come from a third-party npm package (frontend
+  service or component package) imported once from the app entry point — the
+  consumption contract is normative in
+  [20-third-party-packages](./20-third-party-packages.md).
 - `public/` MUST be generated artifacts only — never hand-edited.
 - PWA files (`manifest.json`, `sw.js`, `robots.txt`, `404.html`) MUST exist in
   every production app; `sw.js` MUST NOT cache authenticated API responses.
