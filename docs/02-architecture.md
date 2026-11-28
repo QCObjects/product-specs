@@ -270,14 +270,22 @@ callers never choose a transport. Source as above.
 - `path` is matched as a regex string (e.g. `"^/demo-tests/QCObjects-SDK.js$"`).
 - Unmatched paths fall back to static-file serving from `documentRoot` if the
   file exists — so the server handles static AND dynamic from one table.
-- **HTTP/2 pathname/scriptname semantics (normative):** the server MUST parse `:path`
-  into `pathname` and `scriptname` as follows: normalise `:path` to a string starting
-  with `/`; if the path contains a dot, set `scriptname` to the last path segment
-  and set `pathname` to the path up to the last `/` (`path.substr(0,lastIndexOf("/"))`);
-  if the path contains no dot, set `scriptname` to `documentRootFileIndex` and set
-  `pathname` to the path up to the last `/`. When the last `/` is not found,
-  `pathname` MUST be `/`. This prevents `undefined/undefined` concatenations in
-  `FileDispatcher` and preserves static-first dispatch precedence.
+- **HTTP/2 pathname/scriptname semantics (normative):** the server MUST take the
+  `:path` header (falling back to `/` when absent) and parse it with `URL.parse`.
+  Given the parsed `pathname` `p`:
+  - if `p` contains no dot (`p.indexOf(".") < 0`), `scriptname` MUST be set to
+    `documentRootFileIndex`;
+  - otherwise, if `scriptname` is unset and the first dot is not at index 0
+    (`p.indexOf(".") > 0`), `scriptname` MUST be set to the last path segment
+    (`p.split("/").reverse()[0]`) or `documentRootFileIndex` when that segment is
+    empty;
+  - `pathname` MUST always be set to `p.substr(0, p.lastIndexOf("/"))` — the directory
+    prefix. For `/` and for root-level files such as `/app.html` this is the empty
+    string; `FileDispatcher` treats an empty `pathname` as the document root and
+    appends `/` only to non-empty pathnames before concatenating `scriptname`.
+  The dot test applies to the whole pathname, not just the last segment, and the
+  truncation is unconditional. `FileDispatcher` also defaults a missing `scriptname`
+  to `documentRootFileIndex`, so no `undefined` segment reaches the resolved URI.
 - **Route → class resolution (`ImportMicroservice`, three tiers):** the
   `microservice` value resolves as (1) npm package (`findPackageNodePath`
   — bare names like `qcobjects-handler-hello-world` work), else (2)
