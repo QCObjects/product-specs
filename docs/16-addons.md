@@ -84,6 +84,9 @@ pre-instantiated component singleton the app appends directly:
   inline or bundled — never depend on app-side `componentsBasePath`); controller
   attachment MUST be idempotent (re-calling helpers replaces, never duplicates);
   apps MUST NOT mutate the singleton's `name` (shared identity across imports).
+- The npm contract for packages that ship browser code (exports map, peer
+  dependency rule, build commands, and how apps import them) is normative in
+  [20-third-party-packages](./20-third-party-packages.md).
 
 ## Verification
 
