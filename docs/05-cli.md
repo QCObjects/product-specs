@@ -45,9 +45,13 @@ keyword autoload contract ([05-cli](./05-cli.md) § Handlers/plugins/commands au
     (accepted but silently ignored — no-op).
   - In-repo families via `cli-commands.ts`: `v-major/v-minor/v-patch/v-sync/
     v-changelog` (version), `jira`, `publish:static`, `build:typescript`
-    (`build:ts`), `build:esbuild` (`build:esb`); `upgrade-to-enterprise` wired
-    directly in `cli-main.ts`. `collab` is NOT a commander family — it is a
+    (`build:ts`), `build:esbuild` (`build:esb`), `build:frontend-service`
+    (`build:fs`), `build:frontend-component` (`build:fc`); `upgrade-to-enterprise`
+    wired directly in `cli-main.ts`. `collab` is NOT a commander family — it is a
     separate binary entry (`qcobjects-collab.ts` → `collab-server.ts`).
+    The two frontend package builders emit CJS + ESM + browser IIFE + type
+    declarations for third-party packages consumed from npm by apps — contract in
+    [20-third-party-packages](./20-third-party-packages.md).
 
 - **Built-in handler records** (`com.qcobjects.backend.microservice.static`):
   `defaultsettings.ts` APPENDS three static routes unconditionally (concat,
