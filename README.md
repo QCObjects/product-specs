@@ -41,8 +41,8 @@ template) because code drifts and the spec is the truth.
 
 Full working snippets extracted from the animated SVG references in
 `svg-code-examples/`, published as [`docs/examples/`](docs/examples/npm-install.md)
-and indexed under **Examples** in the site navigation (18 pages: installs,
-components, services, microservices, splashscreen, templates).
+and indexed under **Examples** in the site navigation (20 pages: overview,
+installs, components, services, microservices, splashscreen, templates).
 
 > Specs 01–14 describe the **current** framework. Spec 15 describes **where it is going**
 > and how to plan the transition. When they conflict, 15 governs the direction and

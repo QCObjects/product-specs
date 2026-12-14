@@ -30,6 +30,27 @@ markdown_extensions:
 
 nav:
   - Home: index.md
+  - Examples:
+    - Overview: examples/index.md
+    - Install Packages: examples/npm-install.md
+    - Scaffold an App: examples/npx-create-app.md
+    - Appbar Template: examples/appbar-component-template.md
+    - Code Animation Rig: examples/code-animation-rig.md
+    - Complex Inline Components: examples/complex-inline-components.md
+    - Create 10 Divs: examples/create-10-divs.md
+    - Dynamic Shadowed Card: examples/dynamic-shadowed-card.md
+    - Dynamic Promise Packages: examples/dynamic-promise-packages.md
+    - Layout-Basic Tag: examples/layout-basic-tag.md
+    - Menu-Option Template: examples/menu-option-template.md
+    - Microservice API: examples/microservice-api.md
+    - Nav Template: examples/nav-component-template.md
+    - Product Card: examples/product-card-component.md
+    - Product Service: examples/product-service.md
+    - Products Grid: examples/products-grid-template.md
+    - Smart Widget Class Inference: examples/smart-widget-component-class-inference.md
+    - Cube Splashscreen: examples/splashscreen-cube.md
+    - Template Content: examples/template-content.md
+    - Topmenu Mapper: examples/topmenu-mapper.md
   - Product Vision: 01-product-vision.md
   - Architecture: 02-architecture.md
   - Core Framework: 03-core-framework.md
@@ -50,25 +71,12 @@ nav:
   - Environment Variables: 18-environment-variables.md
   - Secrets and API Settings: 19-secrets-and-api-settings.md
   - Third-Party Packages: 20-third-party-packages.md
-  - Examples:
-    - Install Packages: examples/npm-install.md
-    - Scaffold an App: examples/npx-create-app.md
-    - Appbar Template: examples/appbar-component-template.md
-    - Code Animation Rig: examples/code-animation-rig.md
-    - Complex Inline Components: examples/complex-inline-components.md
-    - Create 10 Divs: examples/create-10-divs.md
-    - Dynamic Shadowed Card: examples/dynamic-shadowed-card.md
-    - Dynamic Promise Packages: examples/dynamic-promise-packages.md
-    - Layout-Basic Tag: examples/layout-basic-tag.md
-    - Menu-Option Template: examples/menu-option-template.md
-    - Microservice API: examples/microservice-api.md
-    - Nav Template: examples/nav-component-template.md
-    - Product Card: examples/product-card-component.md
-    - Product Service: examples/product-service.md
-    - Products Grid: examples/products-grid-template.md
-    - Smart Widget Class Inference: examples/smart-widget-component-class-inference.md
-    - Cube Splashscreen: examples/splashscreen-cube.md
-    - Template Content: examples/template-content.md
-    - Topmenu Mapper: examples/topmenu-mapper.md
+
+extra_css:
+  - stylesheets/extra.css
+
+extra_javascript:
+  - https://cdn.jsdelivr.net/npm/mermaid@12.4.1/dist/mermaid.min.js
+  - javascripts/mermaid-init.js
 
 strict: true

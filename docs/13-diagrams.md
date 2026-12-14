@@ -60,7 +60,7 @@ Source: [`diagrams/release-flow.mmd`](https://github.com/QCObjects/product-specs
 ```mermaid
 flowchart TB
     G[global.componentsStack] --> C1[Component main<br/>cached · MainController]
-    C1 --> T1[template main.tpl.html<br/>{{data}} bindings]
+    C1 --> T1["template main.tpl.html<br/>{{data}} bindings"]
     C1 --> C2[Component grid<br/>GridController 2x2]
     C2 --> S1[subcomponent card xN<br/>DataGridController mapping]
     C1 --> C3[Component signup-form<br/>FormField · FormController]
@@ -76,7 +76,7 @@ Source: [`diagrams/component-tree.mmd`](https://github.com/QCObjects/product-spe
 flowchart TB
     LOC[location<br/>hash / pathname / search] --> WAY{routingWay<br/>from CONFIG}
     WAY --> R1[Component main<br/>own routings table]
-    R1 -->|match path regex<br/>{param} groups| SEL1[routingSelected<br/>read-only]
+    R1 -->|"match path regex<br/>{param} groups"| SEL1[routingSelected<br/>read-only]
     SEL1 --> T1[template main.tpl.html<br/>render]
     SEL1 --> SUB[__buildSubComponents__<br/>nested scan]
     SUB --> R2[Subcomponent grid<br/>own routings table]
@@ -100,12 +100,12 @@ flowchart TB
     TPL --> HDL
     HDL --> BIND["{{data}} binding<br/>$…() processors"]
     BIND --> BODY[body DOM / shadowRoot]
-    INST --> CTL[controller<br/>done() per load]
+    INST --> CTL["controller<br/>done() per load"]
     INST --> VIEW[view]
     INST --> EFF[effectClass]
     INST --> SVC[services<br/>JSONService · serviceLoader]
     INST --> SUB[subcomponents<br/>nested stack]
-    INST --> RTE[routings table<br/>path regex · {param}]
+    INST --> RTE["routings table<br/>path regex · {param}"]
 ```
 
 Source: [`diagrams/component-layout.mmd`](https://github.com/QCObjects/product-specs/blob/development/diagrams/component-layout.mmd)
@@ -120,3 +120,8 @@ Source: [`diagrams/component-layout.mmd`](https://github.com/QCObjects/product-s
 
 - `npx --yes @mermaid-js/mermaid-cli -i diagrams/ecosystem.mmd` renders without errors.
 - Same check MUST pass for every other `.mmd` in `diagrams/` when the set changes.
+- MkDocs MUST load the pinned Mermaid renderer and `docs/javascripts/mermaid-init.js`.
+  The initializer MUST extract the source from SuperFences' `<code>` wrappers,
+  create all output containers before rendering, and leave source text in place
+  if a render fails. Every diagram MUST produce an SVG without a Mermaid error
+  marker in the browser.
