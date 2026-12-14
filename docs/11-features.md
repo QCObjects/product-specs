@@ -21,6 +21,7 @@ Features across core, SDK, CLI, templates. Status: `stable`, `beta`,
 | Package/Import/Export + routing | ✅ | — | — | — | stable |
 | Template meta processors (`$mapper/$layout/$component/$repeat`) | ✅ | — | — | ✅ | stable |
 | Smart widgets (custom elements) | ✅ | ✅ | — | ✅ | stable |
+| Opt-in smart-widget `componentClass` inference | ✅ | — | — | — | stable (opt-in, core ≥ 2.8.0) |
 | Nested component routing (`{param}`) | ✅ | — | — | ✅ | stable |
 | Storage cache, i18n, Crypt, codecs | ✅ | — | — | — | stable |
 | Array/Collection/math helpers | ✅ | — | — | — | stable |
