@@ -31,6 +31,7 @@ markdown_extensions:
 nav:
   - Home: index.md
   - Examples:
+    - Overview: examples/index.md
     - Install Packages: examples/npm-install.md
     - Scaffold an App: examples/npx-create-app.md
     - Appbar Template: examples/appbar-component-template.md
@@ -70,6 +71,9 @@ nav:
   - Environment Variables: 18-environment-variables.md
   - Secrets and API Settings: 19-secrets-and-api-settings.md
   - Third-Party Packages: 20-third-party-packages.md
+
+extra_css:
+  - stylesheets/extra.css
 
 extra_javascript:
   - https://cdn.jsdelivr.net/npm/mermaid@12.4.1/dist/mermaid.min.js
