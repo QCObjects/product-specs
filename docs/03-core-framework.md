@@ -377,7 +377,7 @@ Components and services load over different transports by purpose. Sources:
 
 Smart widgets let a component be declared as a native custom element instead of
 a `<component>` tag. Source: `src/WidgetsFactory.ts`, pinned at
-`https://github.com/QCObjects/QCObjects/blob/v2.5.142/src/WidgetsFactory.ts`.
+`https://github.com/QCObjects/QCObjects/blob/v2.8.0/src/WidgetsFactory.ts`.
 
 - `RegisterWidget(name)` / `RegisterWidgets(...names)` define real custom
   elements via `customElements.define(name, class extends _ComponentWidget_)`.
@@ -391,6 +391,25 @@ a `<component>` tag. Source: `src/WidgetsFactory.ts`, pinned at
 - All tag attributes (`name`, `cached`, `controllerClass`, `componentClass`,
   `effectClass`, `template-source`, `tplextension`, `data-*`) work identically
   on widget tags and `<component>` tags.
+- **Opt-in class inference:** `CONFIG.set("inferWidgetsComponentClassNames",
+  true)` enables `componentClass` inference for smart widgets only. The flag
+  MUST default to `false`; when it is disabled, widget upgrade MUST NOT add a
+  `componentClass` attribute, preserving the ordinary base-`Component` fallback
+  in `_buildComponentFromElement_`.
+- When the flag is enabled and the widget has no `componentClass` attribute,
+  the widget tag name is converted from kebab-case to PascalCase
+  (`studio-editor` → `StudioEditor`). If that exact class name is already
+  registered when the widget element upgrades, the generated
+  `<quick-component>` receives `componentClass="StudioEditor"`; otherwise it
+  receives `componentClass="Component"`. An explicit, non-empty
+  `componentClass` attribute MUST always take precedence.
+- Inference is evaluated during widget-element upgrade, not during
+  `RegisterWidget(name)` registration and not again during every component
+  rebuild. Applications MUST register the component class before the widget
+  element upgrades; a class registered afterwards is not inferred for that
+  element. Ordinary `<component>` and hand-written `<quick-component>` tags MUST
+  NOT infer class names. Acronyms are not reconstructed (`github-grid` →
+  `GithubGrid`, not `GitHubGrid`), so those classes MUST be named explicitly.
 - Browser-only: `RegisterWidget` throws
   `"RegisterWidget is not implemented for non browser ecosystems yet."` outside browsers.
 - New components SHOULD ship a widget name (hyphenated component name) alongside
@@ -533,8 +552,12 @@ in `src/tag_filter.ts`).
 - **Class resolution:** the class comes from the element's `componentClass`
   attribute (default: base `Component`); `name` drives only `templateURI` and
   registration. Inline `template`/`data` patterns REQUIRE the real class via
-  `componentClass` or those fields are ignored. One namespace per component
-  (`Package("com.x.card",[Card])`, referenced as `…card.Card`).
+  `componentClass` or those fields are ignored. Base `Component` is also an
+  intentional choice for file-loaded templates, so `componentClass` MUST NOT be
+  made universally mandatory. Smart widgets MAY opt into the inference rule in
+  § Smart widgets; ordinary component tags retain this fallback unchanged. One
+  namespace per component (`Package("com.x.card",[Card])`, referenced as
+  `…card.Card`).
 - **`data-*` merging:** the base constructor merges element `data-*` attributes
   into `data` — do NOT also declare a `data` field on a class that wants those
   values (the field initializes after `super()` and clobbers them).
