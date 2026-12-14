@@ -388,9 +388,24 @@ a `<component>` tag. Source: `src/WidgetsFactory.ts`, pinned at
 - On upgrade, the widget's light-DOM children are cloned into the component
   body and `data-*` attributes are forwarded onto the body as `data-*` —
   so slots (`<h1 slot="title">`) and bindings flow through untouched.
+- **Shadow DOM default:** a widget upgrade adds `shadowed="true"` when the
+  original tag has no `shadowed` attribute. Use `shadowed="false"` (or `"0"`)
+  to keep the component in the light DOM and allow global stylesheets to apply.
+  This default is specific to `RegisterWidget` upgrades: ordinary
+  `<component>`/`<quick-component>` tags do not receive it, and base
+  `Component.shadowed` is `false`. Page CSS MUST NOT be expected to cross a
+  shadow root (see [07-app-templates](./07-app-templates.md#css-framework-interoperability-normative)).
 - All tag attributes (`name`, `cached`, `controllerClass`, `componentClass`,
   `effectClass`, `template-source`, `tplextension`, `data-*`) work identically
   on widget tags and `<component>` tags.
+- **Name-preserving builds:** native classes registered through `Package()` and
+  referenced by a bare `componentClass` string depend on `Function.name`.
+  Bundlers MUST preserve those names (`--keep-names` in esbuild, `keep_fnames`
+  in Terser), or the application MUST register an explicit string alias with
+  `Class("ExplicitName", Component, {…})`. Rename-only minification otherwise
+  makes `ClassFactory("ExplicitName")` throw `ExplicitName is undefined`.
+  `RegisterWidget` itself performs no class resolution, and this requirement is
+  independent of the opt-in inference below.
 - **Opt-in class inference:** `CONFIG.set("inferWidgetsComponentClassNames",
   true)` enables `componentClass` inference for smart widgets only. The flag
   MUST default to `false`; when it is disabled, widget upgrade MUST NOT add a
@@ -555,8 +570,12 @@ in `src/tag_filter.ts`).
   `componentClass` or those fields are ignored. Base `Component` is also an
   intentional choice for file-loaded templates, so `componentClass` MUST NOT be
   made universally mandatory. Smart widgets MAY opt into the inference rule in
-  § Smart widgets; ordinary component tags retain this fallback unchanged. One
-  namespace per component (`Package("com.x.card",[Card])`, referenced as
+  § Smart widgets; ordinary component tags retain this fallback unchanged. When
+  using native classes with bare-name resolution, preserve their names during
+  minification or register an explicit alias through `Class("ExplicitName",
+  Component, {…})` (see § Smart widgets and
+  [14-build-scripts-blueprint](./14-build-scripts-blueprint.md#template-browser-bundle-gate-normative-proven-in-the-v256-ts-release)).
+  One namespace per component (`Package("com.x.card",[Card])`, referenced as
   `…card.Card`).
 - **`data-*` merging:** the base constructor merges element `data-*` attributes
   into `data` — do NOT also declare a `data` field on a class that wants those
