@@ -66,6 +66,7 @@ nav:
     - Product Card: examples/product-card-component.md
     - Product Service: examples/product-service.md
     - Products Grid: examples/products-grid-template.md
+    - Smart Widget Class Inference: examples/smart-widget-component-class-inference.md
     - Cube Splashscreen: examples/splashscreen-cube.md
     - Template Content: examples/template-content.md
     - Topmenu Mapper: examples/topmenu-mapper.md
