@@ -76,7 +76,10 @@ The framework is CSS-agnostic: it ships plain CSS (SDK `src/css`, template
   (`<style>@import url("css/components/….css")</style>`); chained imports
   (e.g. a component CSS importing a compiled Tailwind build) resolve inside the
   shadow root (see [03-core-framework](./03-core-framework.md) § Component
-  authoring rules).
+  authoring rules). `RegisterWidget` upgrades default to `shadowed="true"`
+  when the attribute is absent; use `shadowed="false"` (or `"0"`) for a
+  light-DOM widget that must inherit global styles (see
+  [03-core-framework](./03-core-framework.md#smart-widgets-normative)).
 - **Preprocessors (SCSS/Sass, Tailwind, PostCSS):** build-time concerns owned by
   the app, NOT the framework — no framework package depends on them. Apps MAY
   compile `scss/ → css/` and Tailwind sources into `src/css` before the standard

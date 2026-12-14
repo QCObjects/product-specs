@@ -111,13 +111,20 @@ Apps SHOULD delegate TypeScript work to the CLI instead of raw one-liners:
 
 The template's served bundle MUST be built with the canonical `publish:esbuild`
 command (template `package.json`, pinned at
-`QCObjects/qcobjects-new-app/blob/v2.5.6-ts/package.json`): esbuild `--bundle
---format=iife --global-name=global` over `build/js/**/*.js`, with
+`QCObjects/qcobjects-new-app/blob/v2.5.26-ts/package.json`): esbuild `--bundle
+--keep-names --minify --format=iife --global-name=global` over
+`build/js/**/*.js`, with
 `--external:node:*` plus the 20 bare node builtins, plus `--external:types`.
+`--keep-names` is REQUIRED when native classes are registered through
+`Package()` and referenced by a bare `componentClass` string: registration uses
+`Function.name`, so rename-only minification makes `ClassFactory` unable to
+resolve the class. Applications that cannot preserve names MUST register an
+explicit string alias with `Class("ExplicitName", Component, {…})` instead.
 Acceptance, read from the emitted `public/js/init.js`: ZERO eager top-level
 `node:`/`types` imports (node builtins stay lazy inside `__require`
 factories; the `types` re-export is erased); the iife `var global=...`
-wrapper present.
+wrapper present; and every bare `componentClass` name used by the app resolves
+to its registered class exactly (including capitalization such as `GitHubGrid`).
 
 Three release-gate invariants (each burned at least one failed publish before
 it was pinned — template tags `v2.5.2-ts`…`v2.5.5-ts` stand as tombstones):
