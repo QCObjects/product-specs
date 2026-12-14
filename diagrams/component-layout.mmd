@@ -6,9 +6,9 @@ flowchart TB
     TPL --> HDL
     HDL --> BIND["{{data}} binding<br/>$…() processors"]
     BIND --> BODY[body DOM / shadowRoot]
-    INST --> CTL[controller<br/>done() per load]
+    INST --> CTL["controller<br/>done() per load"]
     INST --> VIEW[view]
     INST --> EFF[effectClass]
     INST --> SVC[services<br/>JSONService · serviceLoader]
     INST --> SUB[subcomponents<br/>nested stack]
-    INST --> RTE[routings table<br/>path regex · {param}]
+    INST --> RTE["routings table<br/>path regex · {param}"]
