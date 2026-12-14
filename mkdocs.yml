@@ -71,4 +71,8 @@ nav:
   - Secrets and API Settings: 19-secrets-and-api-settings.md
   - Third-Party Packages: 20-third-party-packages.md
 
+extra_javascript:
+  - https://cdn.jsdelivr.net/npm/mermaid@12.4.1/dist/mermaid.min.js
+  - javascripts/mermaid-init.js
+
 strict: true
