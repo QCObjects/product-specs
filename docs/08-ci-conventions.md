@@ -3,6 +3,9 @@
 ## Purpose
 
 Pin how every repo in the ecosystem builds, tests, releases, and protects branches.
+For the current executable release-metadata contract and complete workflow
+runbook, see [22-ci-release-management](./22-ci-release-management.md); for CLI
+delegation, see [21-operational-governance](./21-operational-governance.md).
 
 Sources: `npmpublish.yml` (core/CLI), CLI README §§ CI Pipeline Considerations,
 repo AGENTS.md CI notes. v3.0 direction: [15-unified-vision-v3](./15-unified-vision-v3.md).
@@ -32,9 +35,11 @@ if [[ ref == *-beta ]]; then npm publish --tag beta
 elif [[ ref == *-lts ]]; then npm publish --tag lts
 else npm publish; fi
 ```
-NOTE: the CLI `build` job runs NO build step (install + test only); only the
-template workflow builds between install and test. Both include an
-`npm install -g npm@latest` OIDC-support step first.
+NOTE: Core, SDK, CLI, and app-template build jobs install, build, and test.
+`create-qcobjects` currently has no build step on `development`. The publish job
+upgrades npm for OIDC support before rebuilding and publishing. After a
+successful publish, `release-metadata` synchronizes the GitHub Release as
+specified in [22-ci-release-management](./22-ci-release-management.md).
 
 - Publish jobs MUST rebuild from the tag ref, never reuse PR artifacts; auth
   MUST be OIDC (`id-token: write`), never long-lived tokens.
@@ -62,9 +67,10 @@ template workflow builds between install and test. Both include an
 > repo continues to release independently as described below; the chain is a
 > proposal, not yet binding.
 
-- Tags are cut by the CLI itself (`v-patch --git --npm`); the pushed tag is what
-  CI publishes — so a bad tag publishes a bad release. `v-sync` reconciles
-  `VERSION` from `git describe` after release merges.
+- Downstream `v-patch`/`v-minor`/`v-major` commands remain available, while
+  framework releases use release PRs into `main` and annotated tags on `main`.
+  The pushed tag drives npm publication, so a bad tag can publish a bad release.
+  `v-sync` reconciles `VERSION` from `git describe` after release merges.
 - GitHub Actions repos SHOULD use `"postversion": "git push"` (branch only).
   KNOWN VIOLATION: the canonical template still ships
   `"postversion": "git push && git push --tags"` despite having tag-triggered
