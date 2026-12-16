@@ -218,6 +218,8 @@ Hybrid apps ship the same web tree inside a Cordova shell:
 
 ## Verification
 
-- `npm run build` from clean checkout reproduces `public/` byte-equivalent config.
+- `npm run build` delegates to `qcobjects build:pwa` from a clean checkout and
+  reproduces the static `public/` tree, minified CSS/JS, and `sw.js`; no local
+  `publish:web` stage chain or implicit dependency installation is required.
 - `npx eslint "src/**/*.ts"` passes; jasmine `spec/` suite passes.
 - Fresh stamp serves the boot CONFIG above with zero edits.

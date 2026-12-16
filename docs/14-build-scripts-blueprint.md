@@ -12,22 +12,36 @@ CI execution order: [08-ci-conventions](./08-ci-conventions.md).
 
 npm `scripts` in core, SDK, CLI, and templates.
 
-## Canonical chains (normative, as observed → binding)
+## Canonical chains (normative, CLI-governed from v2.8.0+)
 
-- core: `build:ts-types` (`tsc -p tsconfig.d.json`) → `build:ts`
-  (coverage + `tsc`) → `build:browser` (`node ./build-esbuild.js`) →
-  `postbuild` (`postbuild.js`).
-- cli: `build:ts-types` (`transpile.js tsconfig.d.json`) → `build:ts`
-  (`npm test` + `transpile.js tsconfig.json`) → `build:esbuild`
-  (`build-esbuild-esm.js` → ESM only; see modalities).
-- Mechanism: custom `transpile.js` (TypeScript compiler API) emits CJS;
-  `build-esbuild*.js` transpile per-file, unbundled (`bundle:false`) — NOT
-  bundles. Scripts MUST be committed in-repo; hermeticity binds ONLY
-  `transpile.js`/`build-esbuild*.js` (`lint`, `prepare`, `generate-readme-pdf`
-  fetch remote toolchains via `npx -y`).
-- Outputs MUST be: `public/cjs` (require), `public/esm` (import),
-  `public/browser` (bundle), `public/types` (declarations) — matching the
-  `exports` map in [03-core-framework](./03-core-framework.md).
+- **core:** `"build": "qcobjects build:core"` → declarations
+  (`tsconfig.d.json`) → `coverage` → TypeScript (`tsconfig.json`) → bundled
+  CJS/ESM/browser outputs → Core declaration post-processing.
+- **SDK:** `"build": "qcobjects build:sdk"` → declarations → `test` →
+  TypeScript → bundled CJS/ESM/browser outputs → SDK declaration
+  post-processing.
+- **PWA template and stamped apps:** `"build": "qcobjects build:pwa"` →
+  static source staging → `test` → TypeScript → static publication → CSS
+  minification → browser JavaScript bundles → service-worker generation.
+  `publish:web` delegates to the same command so `prestart` and Netlify cannot
+  drift back to a second pipeline.
+- **CLI repository itself:** `build:ts-types`
+  (`transpile.js tsconfig.d.json`) → `build:ts` (`npm test` +
+  `transpile.js tsconfig.json`) → `build:esbuild`
+  (`build-esbuild-esm.js`; see modalities). This is the CLI's own package build,
+  not a substitute for the three project-type commands.
+- The canonical implementations MUST live in the CLI's release-pinned
+  [`src/project-build.ts`](https://github.com/QCObjects/qcobjects-cli/blob/v2.8.0/src/project-build.ts),
+  with Core/SDK declaration resources under
+  [`src/templates/project-builders/`](https://github.com/QCObjects/qcobjects-cli/tree/v2.8.0/src/templates/project-builders).
+  They MUST run from the invoking project CWD and MUST NOT recurse through
+  `npm run build`, install dependencies implicitly, or require the downstream
+  local `postbuild.js` files.
+- Library package outputs MUST be `public/cjs` (require), `public/esm`
+  (import), `public/browser` (bundle), and `public/types` (declarations),
+  matching the `exports` map in [03-core-framework](./03-core-framework.md).
+  PWA outputs are `build/` staging plus `public/` static assets, CSS, JS, and
+  `sw.js`; its canonical build does not implicitly run `build:ts-types`.
 
 ## Module modalities (normative)
 
@@ -80,39 +94,50 @@ except tag-triggered-publish repos, see below), `sync`
 README-es.pdf, then uninstall — NOTE: `README-es.md` source is absent from the
 CLI repo, so the second half fails on clean checkout).
 
+The canonical top-level `build` scripts are thin delegations, pinned at
+[Core `v2.8.2`](https://github.com/QCObjects/QCObjects/blob/v2.8.2/package.json),
+[SDK `v2.7.5`](https://github.com/QCObjects/qcobjects-sdk/blob/v2.7.5/package.json),
+and the [PWA template `v2.5.27-ts`](https://github.com/QCObjects/qcobjects-new-app/blob/v2.5.27-ts/package.json).
+Their older granular scripts MAY remain for compatibility and focused maintenance,
+but they are not the canonical full-build chain. Core and SDK MUST NOT restore an
+npm `postbuild` hook that repeats the CLI-owned declaration post-processing.
+
 App template deltas (`qcobjects-new-app`): `test` = eslint + jasmine;
 `start` = `createcert` + `serve`; `start:dev` (watch); `serve`/`server`,
 `collab`, `shell` (runs `qcobjects shell` — no such CLI subcommand; use the
 `qcobjects-shell` binary), `createcert`, `http-server`, `gae-server`,
-`build` (= `publish:web`, the full chain — NOT a TS step) / `build:ts`
-(`npm test && npx tsc`); parcel `targets.default.distDir =
-public` — `public/` MUST NOT be committed. (No `publish:local` script exists.)
+`build` and `publish:web` (= `qcobjects build:pwa`, the full centralized chain —
+NOT only a TS step) / `build:ts` (`npm test` + TypeScript); parcel
+`targets.default.distDir = public` — `public/` MUST NOT be committed. (No
+`publish:local` script exists.)
 
-## App build delegation (normative — v2.5.0-ts template and later)
+## App build delegation (normative — v2.5.27-ts template and later)
 
-## App build delegation (normative — v2.5.0-ts template and later)
+Apps MUST delegate the full PWA build with `"build": "qcobjects build:pwa"`.
+The CLI command owns static staging and publication, CSS and browser JavaScript
+bundles, and service-worker generation; `publish:web` MUST use the same entry
+point. Dependencies MUST already be installed, and the app MUST provide its
+`test` script, `tsconfig.json`, HTML, CSS, and TypeScript/JavaScript sources.
 
-Apps SHOULD delegate TypeScript work to the CLI instead of raw one-liners:
+Focused compatibility scripts MAY remain:
 
-- `build:ts` → `npm test && qcobjects build:typescript tsconfig.json`
-  (`build:typescript <configFile>` resolves the config from the app CWD —
-  proven green end-to-end in sandbox, incl. lint + jasmine).
-- `build:ts-types` → `qcobjects build:typescript tsconfig.d.json` (proven green).
-- Keep raw `tsc`/`esbuild` one-liners where the CLI cannot reach
-  (e.g. `minify:css`, parcel targets).
-- ⚠️ `build:esbuild`/`build:esb` are NOT app-ready: the command assumes
-  CLI-local paths (`src/types` alias, `src/templates` copy) absent from apps,
-  and its catch   handler crashes on `logger.error` (nonexistent), masking the
-  real failure. Withheld from the template pending
-  `QCObjects/qcobjects-cli#18` (private repo — members only);
-  do NOT add the passthroughs until that issue closes.
+- `build:ts` → `npm test && qcobjects build:typescript tsconfig.json`;
+- `build:ts-types` → `qcobjects build:typescript tsconfig.d.json`;
+- `publish:parcel` and other explicitly requested alternative targets.
+
+These focused scripts MUST NOT be recombined into a second canonical
+`publish:web` chain. The generic ⚠️ `build:esbuild`/`build:esb` command remains
+NOT app-ready because of its CLI-local path assumptions and error-handler defect
+(`QCObjects/qcobjects-cli#18`); `build:pwa` does not route through it and its
+independent PWA pipeline is the supported app build.
 
 ## Template browser-bundle gate (normative — proven in the v2.5.6-ts release)
 
-The template's served bundle MUST be built with the canonical `publish:esbuild`
-command (template `package.json`, pinned at
-`QCObjects/qcobjects-new-app/blob/v2.5.26-ts/package.json`): esbuild `--bundle
---keep-names --minify --format=iife --global-name=global` over
+The template's served bundle MUST be built by canonical `qcobjects build:pwa`
+(implementation pinned at
+`QCObjects/qcobjects-cli/blob/v2.8.0/src/project-build.ts`; template delegation
+pinned at `QCObjects/qcobjects-new-app/blob/v2.5.27-ts/package.json`): esbuild
+`--bundle --keep-names --minify --format=iife --global-name=global` semantics over
 `build/js/**/*.js`, with
 `--external:node:*` plus the 20 bare node builtins, plus `--external:types`.
 `--keep-names` is REQUIRED when native classes are registered through
@@ -178,13 +203,16 @@ Framework repos ship no JSX transform (`tsconfig` has no `jsx` option; zero
   template hosts a React root). Either direction MUST own exactly one renderer
   per DOM subtree — never let both frameworks reconcile the same nodes.
 
-## Core `npm run build` trace (normative, observed v2.7.5)
+## Legacy Core `npm run build` trace (observed v2.7.5)
 
-Purpose: record the *observed* internal expansion of the core build so future
-maintainers do not have to re-derive it, and bind the behaviours that are easy
-to break by accident.
+Purpose: record the *observed* pre-delegation expansion and the behaviours that
+were extracted into `qcobjects build:core`. This is a historical trace, not the
+current package-script chain. From Core `v2.8.2`, the canonical stages in
+§ Canonical chains govern; the extracted post-build resource retains the
+idempotence and declaration-map invariants below. The supported self-hosted
+release is Core `v2.8.2` with CLI `v2.8.1` runtime dependencies installed.
 
-Scope: `npm run build` in `QCObjects`. Verified 2026-10-13 at
+Historical scope: `npm run build` in `QCObjects`. Verified 2026-10-13 at
 [`v2.7.5`](https://github.com/QCObjects/QCObjects/releases/tag/v2.7.5) from a
 clean tree (no `public/types`, no `build/`, no `tsconfig.d.tsbuildinfo`).
 Wall time 55s, `exit=0`, 22 npm script invocations.
@@ -217,10 +245,11 @@ npm run build
   is it. `build:ts` and `test:ts-types` write to `build/` and `build/spec`
   respectively and MUST NOT be assumed to touch it — verified by md5
   comparison across each step, all byte-identical.
-- **The bundle is post-processed, not emitted ready-to-use.** `postbuild` is the
-  only transformer, and npm fires it only for `npm run build`. A release MUST
-  run `npm run build`, never an inner step (`node build-esbuild.js` alone skips
-  both `build:ts-types` and `postbuild`).
+- **The bundle is post-processed, not emitted ready-to-use.** In the legacy
+  chain, `postbuild` was the only transformer and npm fired it only for
+  `npm run build`. The centralized command now runs the extracted transformer
+  as its final stage. A release MUST run the full canonical build, never an
+  inner bundle step that skips declarations and post-processing.
 - **`postbuild` MUST stay idempotent.** `tsconfig.d.json` is `composite`, so a
   rebuild with no source changes skips emit and leaves the previous output in
   place; a non-idempotent transform stacks one copy of its output per build.
@@ -287,12 +316,20 @@ Releases MUST go through `npm version`, not a hand-edited bump.
 
 ## Verification
 
-- Clean `npm ci && npm test && npm run build` passes in core, SDK, and CLI.
-- `ls public/cjs public/esm public/browser public/types` all non-empty post-build.
+- After a clean, lockfile-compatible install, `npm run build` delegates to and
+  succeeds through `build:core`, `build:sdk`, and `build:pwa` in their respective
+  repositories; the CLI's own test and full-build suite also passes.
+- `qcobjects --help` lists all three commands, and each command's `--help`
+  confirms the no-argument CWD contract from the packed/published CLI artifact.
+- Core and SDK `public/cjs`, `public/esm`, `public/browser`, and `public/types`
+  are non-empty. A PWA build emits static assets, minified CSS, browser JS, and
+  `public/sw.js` with the published-file cache list.
 - `prepare` is a silent no-op in tarball installs (no `.git`).
-- Core build trace invariants hold: after a clean-tree `npm run build`,
+- Core build invariants hold: after a clean-tree `npm run build`,
   `public/types/index.d.ts` has exactly one `declare module "qcobjects"` and zero
   top-level `export` statements, and is byte-identical across repeated runs.
+  SDK has exactly one `declare module "qcobjects-sdk"` alias. The CLI package
+  contains every `templates/project-builders/` resource needed for these checks.
 - `package.json` and `package-lock.json` report the same `version` on every
   release branch.
 - `git status -- src` is empty after a build (`lint --fix` did not rewrite

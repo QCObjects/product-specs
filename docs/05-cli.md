@@ -6,14 +6,14 @@ Specify the CLI: the developer's single entry point for scaffold, serve,
 build, publish, and version — with the complete command and server catalogue,
 so the CLI README and repo docs can be summarized without loss.
 
-Sources: `qcobjects-cli` README + repo structure (`v2.5.158`); core README
+Sources: `qcobjects-cli` README + repo structure (`v2.8.0`); core README
 §§ HTTP2 server, CLI tool.
-Code pins: `https://github.com/QCObjects/qcobjects-cli/blob/v2.5.158/src/<file>.ts`.
+Code pins: `https://github.com/QCObjects/qcobjects-cli/blob/v2.8.0/src/<file>.ts`.
 Definitions below are authoritative.
 
 ## Scope
 
-Repo `QCObjects/qcobjects-cli`, npm `qcobjects-cli` (`v2.5.158`).
+Repo `QCObjects/qcobjects-cli`, npm `qcobjects-cli` (`v2.8.0`).
 Sources in `src/*.ts`, binaries in `bin/` (`qcobjects-cli.js`).
 Node >= 22, npm >= 10; install with `npm i --legacy-peer-deps`.
 
@@ -45,13 +45,47 @@ keyword autoload contract ([05-cli](./05-cli.md) § Handlers/plugins/commands au
     (accepted but silently ignored — no-op).
   - In-repo families via `cli-commands.ts`: `v-major/v-minor/v-patch/v-sync/
     v-changelog` (version), `jira`, `publish:static`, `build:typescript`
-    (`build:ts`), `build:esbuild` (`build:esb`), `build:frontend-service`
-    (`build:fs`), `build:frontend-component` (`build:fc`); `upgrade-to-enterprise`
+    (`build:ts`), `build:core`, `build:sdk`, `build:pwa`, `build:esbuild`
+    (`build:esb`), `build:frontend-service` (`build:fs`), `build:frontend-component`
+    (`build:fc`); `upgrade-to-enterprise`
     wired directly in `cli-main.ts`. `collab` is NOT a commander family — it is a
     separate binary entry (`qcobjects-collab.ts` → `collab-server.ts`).
     The two frontend package builders emit CJS + ESM + browser IIFE + type
     declarations for third-party packages consumed from npm by apps — contract in
     [20-third-party-packages](./20-third-party-packages.md).
+
+### Centralized project builds (normative, CLI v2.8.0+)
+
+The CLI owns the canonical Core, SDK, and PWA build pipelines. Each command
+MUST run against the invoking project's current working directory, take no
+positional arguments, avoid implicit dependency installation, and execute its
+stages sequentially. A failed prerequisite MUST stop later stages and produce a
+non-zero exit status. Implementations live in
+[`src/project-build.ts`](https://github.com/QCObjects/qcobjects-cli/blob/v2.8.0/src/project-build.ts)
+and are registered by
+[`src/cli-commands-build-project.ts`](https://github.com/QCObjects/qcobjects-cli/blob/v2.8.0/src/cli-commands-build-project.ts).
+
+| Command | Canonical package delegation | Owned stages and outputs |
+|---|---|---|
+| `qcobjects build:core` | Core `package.json`: `"build": "qcobjects build:core"` | declarations → `coverage` → TypeScript → CJS/ESM/browser bundles → Core declaration/type-closure/source-map post-processing |
+| `qcobjects build:sdk` | SDK `package.json`: `"build": "qcobjects build:sdk"` | declarations → `test` → TypeScript → CJS/ESM/browser bundles → SDK declaration-alias post-processing |
+| `qcobjects build:pwa` | PWA template/apps: `"build": "qcobjects build:pwa"` | static staging → `test` → TypeScript → static publication → CSS minification → browser JS bundles → `public/sw.js` |
+
+Core declaration generation MUST preserve the public `types` closure and its
+source mappings; repeated post-processing MUST be idempotent. The extracted
+post-build resources MUST ship inside the CLI package under
+`public/*/templates/project-builders/`, so canonical builds MUST NOT depend on
+`postbuild.js` in the invoking Core or SDK checkout. PWA browser bundling MUST
+retain `keepNames`, the documented externals, and the service-worker exclusion
+rules.
+
+Core TypeScript diagnostics are fatal, matching its `tsc` pipeline. SDK and PWA
+retain their legacy diagnostic policy: diagnostics are visible, while an
+emit-skipped result is fatal. This distinction is explicit migration behavior,
+not permission to hide diagnostics; strict-policy unification is separate
+build-governance work. Full command contracts and downstream package links are
+in [14-build-scripts-blueprint](./14-build-scripts-blueprint.md); a usage example
+is in [Examples — Centralized project builds](./examples/centralized-project-builds.md).
 
 - **Built-in handler records** (`com.qcobjects.backend.microservice.static`):
   `defaultsettings.ts` APPENDS three static routes unconditionally (concat,
@@ -65,10 +99,15 @@ keyword autoload contract ([05-cli](./05-cli.md) § Handlers/plugins/commands au
   (`"*"` or case-insensitive list; absent = allowed). Use these routes for
   framework-asset serving instead of custom code.
 
-- **Core libraries** (always present as peer dependencies):
+- **Core libraries** (installed runtime dependencies and peer dependencies):
   `qcobjects` (core framework) and `qcobjects-sdk` (controllers, views,
   components, effects, cloud auth, i18n). These are NOT autoloaded — they
-  are hard peer dependencies of every QCObjects app and CLI command.
+  are hard runtime imports and peer-compatibility requirements of every
+  QCObjects app and CLI command. From
+  [CLI `v2.8.1`](https://github.com/QCObjects/qcobjects-cli/blob/v2.8.1/package.json),
+  their presence in both dependency classes is REQUIRED so `build:core` can start in the self-hosted
+  Core repository, where peer-only installation leaves no `node_modules/qcobjects`
+  for the CLI to import.
 
 - **No other built-in handlers, libs, or commands exist.** Any additional
   capability (payment handlers, email libs, admin panels, custom commands)
@@ -79,7 +118,7 @@ keyword autoload contract ([05-cli](./05-cli.md) § Handlers/plugins/commands au
 ## Custom templates (`create --custom`, normative)
 
 Source: `src/cli-main.ts` (`choiceOption.create`, `copyTemplate`), pinned at
-`https://github.com/QCObjects/qcobjects-cli/blob/v2.5.158/src/cli-main.ts`.
+`https://github.com/QCObjects/qcobjects-cli/blob/v2.8.0/src/cli-main.ts`.
 
 - **Flags:** `create <appname>` resolves the template package by flag:
   `--amp` → `qcobjects-ecommerce-amp`, `--pwa` (or no flag) → `qcobjectsnewapp`,
@@ -158,7 +197,7 @@ aliases (`qco`, `qcobjects`, `qcobjects-cli`, `qcobjects-server`,
 
 Source: `src/defaultsettings.ts` (`__load_default_settings__`, runs at CLI boot;
 `__reset_settings__` re-runs it), pinned at
-`https://github.com/QCObjects/qcobjects-cli/blob/v2.5.158/src/defaultsettings.ts`.
+`https://github.com/QCObjects/qcobjects-cli/blob/v2.8.0/src/defaultsettings.ts`.
 
 - **Scan:** `<projectPath>/package.json` `dependencies` (and `devDependencies`
   for dev commands) are read; each installed package's own `package.json`
@@ -221,6 +260,12 @@ Version lives in the `VERSION` file; commands sync it to `package.json`/git:
 
 - Fresh `qcobjects create myapp --pwa && qcobjects-server` serves the PWA shell
   on configured ports with zero manual edits.
+- `qcobjects --help` and command-specific help expose `build:core`, `build:sdk`,
+  and `build:pwa`; packed-artifact fixtures prove all three CWD pipelines and
+  fail-fast behavior.
+- Real Core, SDK, and PWA `npm run build` delegations succeed without npm
+  recursion or downstream postbuild dependencies; repeated Core/SDK declaration
+  output is byte-identical.
 - `npm test` (eslint + jasmine) green; `tsc` declaration build emits `public/types`.
 - `v-patch --git` (no `--npm`) produces exactly one tag push via `git tag -a`
   (single push, no duplicate CI).
