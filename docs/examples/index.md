@@ -19,6 +19,11 @@ demonstrates.
     <strong>Create a new app</strong>
     <span class="doc-card__description">Generate an application with the QCObjects CLI.</span>
   </a>
+  <a class="doc-card" href="centralized-project-builds.md">
+    <span class="doc-card__kicker">Build</span>
+    <strong>Centralize project builds</strong>
+    <span class="doc-card__description">Delegate Core, SDK, and PWA builds to the CLI's governed pipelines.</span>
+  </a>
   <a class="doc-card" href="smart-widget-component-class-inference.md">
     <span class="doc-card__kicker">Smart widgets</span>
     <strong>Infer a component class</strong>
@@ -32,6 +37,7 @@ demonstrates.
 |---|---|---|
 | Getting started | [Install Packages](npm-install.md) | Installing QCObjects packages |
 | Getting started | [Scaffold an App](npx-create-app.md) | Creating an app with the CLI |
+| Build governance | [Centralized Project Builds](centralized-project-builds.md) | Core, SDK, and PWA package-script delegation |
 | Getting started | [Code Animation Rig](code-animation-rig.md) | Replaying and inspecting animated examples |
 | Components and widgets | [Complex Inline Components](complex-inline-components.md) | Inline component templates |
 | Components and widgets | [Create 10 Divs](create-10-divs.md) | Repetition and dynamic markup |

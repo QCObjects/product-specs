@@ -34,6 +34,7 @@ nav:
     - Overview: examples/index.md
     - Install Packages: examples/npm-install.md
     - Scaffold an App: examples/npx-create-app.md
+    - Centralized Project Builds: examples/centralized-project-builds.md
     - Appbar Template: examples/appbar-component-template.md
     - Code Animation Rig: examples/code-animation-rig.md
     - Complex Inline Components: examples/complex-inline-components.md

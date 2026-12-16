@@ -232,5 +232,7 @@ Status: `beta` (see [11-features](./11-features.md)) — API shape may still mov
 ## Verification
 
 - Demo app renders each exported component with only core + SDK installed.
-- `npm run build` regenerates `build/` + `public/`; `npm test` (eslint + jasmine) green.
+- `npm run build` delegates to `qcobjects build:sdk` and regenerates `build/` +
+  `public/` through the centralized pipeline; `npm test` (eslint + jasmine) is
+  green, and repeated declaration post-processing is idempotent.
 - Full signup-form example (service + controller + shadowed templates) works verbatim.
