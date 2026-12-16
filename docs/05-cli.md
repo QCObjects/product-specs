@@ -47,7 +47,7 @@ keyword autoload contract ([05-cli](./05-cli.md) § Handlers/plugins/commands au
     v-changelog` (version), `jira`, `publish:static`, `build:typescript`
     (`build:ts`), `build:core`, `build:sdk`, `build:pwa`, `build:esbuild`
     (`build:esb`), `build:frontend-service` (`build:fs`), `build:frontend-component`
-    (`build:fc`); `upgrade-to-enterprise`
+    (`build:fc`), and `github:release` (release metadata); `upgrade-to-enterprise`
     wired directly in `cli-main.ts`. `collab` is NOT a commander family — it is a
     separate binary entry (`qcobjects-collab.ts` → `collab-server.ts`).
     The two frontend package builders emit CJS + ESM + browser IIFE + type
@@ -86,6 +86,9 @@ not permission to hide diagnostics; strict-policy unification is separate
 build-governance work. Full command contracts and downstream package links are
 in [14-build-scripts-blueprint](./14-build-scripts-blueprint.md); a usage example
 is in [Examples — Centralized project builds](./examples/centralized-project-builds.md).
+Release metadata delegation and its fail-closed provenance checks are specified
+in [21-operational-governance](./21-operational-governance.md), with the complete
+CI process in [22-ci-release-management](./22-ci-release-management.md).
 
 - **Built-in handler records** (`com.qcobjects.backend.microservice.static`):
   `defaultsettings.ts` APPENDS three static routes unconditionally (concat,
