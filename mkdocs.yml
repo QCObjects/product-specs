@@ -72,6 +72,8 @@ nav:
   - Environment Variables: 18-environment-variables.md
   - Secrets and API Settings: 19-secrets-and-api-settings.md
   - Third-Party Packages: 20-third-party-packages.md
+  - Operational Governance: 21-operational-governance.md
+  - CI & Release Management: 22-ci-release-management.md
 
 extra_css:
   - stylesheets/extra.css

@@ -39,9 +39,11 @@
 ## Plan and ship
 
 Use the [build blueprint](14-build-scripts-blueprint.md) for per-repo pipelines,
-the [contribution pipeline](10-contribution-pipeline.md) for cross-repo changes,
-and [CI conventions](08-ci-conventions.md) for branches, tags, and releases.
-Planning v3.0 work? Start with [Unified Vision](15-unified-vision-v3.md) and the
+[operational governance](21-operational-governance.md) for CLI delegation,
+[CI and release management](22-ci-release-management.md) for the anchored
+publication process, and the [contribution pipeline](10-contribution-pipeline.md)
+for cross-repo changes. Planning v3.0 work? Start with
+[Unified Vision](15-unified-vision-v3.md) and the
 [version chain proposal](17-version-chain.md).
 
 > Specs 01–14 describe the **current** framework. Spec 15 describes **where it is
