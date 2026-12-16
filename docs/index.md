@@ -6,7 +6,7 @@
     conventions, examples, and the unified v3.0 vision.
   </p>
   <div class="doc-actions">
-    <a class="doc-button doc-button--primary" href="01-product-vision.md">Read the vision</a>
+    <a class="doc-button doc-button--primary" href="01-product-vision/">Read the vision</a>
     <a class="doc-button" href="examples/">Browse examples</a>
   </div>
 </div>
@@ -14,12 +14,12 @@
 ## Start here
 
 <div class="doc-grid">
-  <a class="doc-card" href="03-core-framework.md">
+  <a class="doc-card" href="03-core-framework/">
     <span class="doc-card__kicker">Framework</span>
     <strong>Core contracts</strong>
     <span class="doc-card__description">Classes, components, loaders, routing, and runtime rules.</span>
   </a>
-  <a class="doc-card" href="07-app-templates.md">
+  <a class="doc-card" href="07-app-templates/">
     <span class="doc-card__kicker">Applications</span>
     <strong>App structure and templates</strong>
     <span class="doc-card__description">File layout, template behavior, CSS, and packaging conventions.</span>
@@ -29,7 +29,7 @@
     <strong>Examples library</strong>
     <span class="doc-card__description">Focused snippets for installation, widgets, components, and services.</span>
   </a>
-  <a class="doc-card" href="13-diagrams.md">
+  <a class="doc-card" href="13-diagrams/">
     <span class="doc-card__kicker">Visual reference</span>
     <strong>System diagrams</strong>
     <span class="doc-card__description">Ecosystem, request lifecycle, release flow, and component maps.</span>

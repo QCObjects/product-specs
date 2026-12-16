@@ -9,22 +9,22 @@ demonstrates.
 ## Start with a task
 
 <div class="doc-grid">
-  <a class="doc-card" href="npm-install.md">
+  <a class="doc-card" href="npm-install/">
     <span class="doc-card__kicker">Install</span>
     <strong>Install QCObjects packages</strong>
     <span class="doc-card__description">Package names and installation commands for the ecosystem.</span>
   </a>
-  <a class="doc-card" href="npx-create-app.md">
+  <a class="doc-card" href="npx-create-app/">
     <span class="doc-card__kicker">Scaffold</span>
     <strong>Create a new app</strong>
     <span class="doc-card__description">Generate an application with the QCObjects CLI.</span>
   </a>
-  <a class="doc-card" href="centralized-project-builds.md">
+  <a class="doc-card" href="centralized-project-builds/">
     <span class="doc-card__kicker">Build</span>
     <strong>Centralize project builds</strong>
     <span class="doc-card__description">Delegate Core, SDK, and PWA builds to the CLI's governed pipelines.</span>
   </a>
-  <a class="doc-card" href="smart-widget-component-class-inference.md">
+  <a class="doc-card" href="smart-widget-component-class-inference/">
     <span class="doc-card__kicker">Smart widgets</span>
     <strong>Infer a component class</strong>
     <span class="doc-card__description">Opt into tag-to-class inference while preserving explicit overrides and base components.</span>
