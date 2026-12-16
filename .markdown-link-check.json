@@ -3,5 +3,39 @@
     "https://readthedocs.org/projects/qcobjects-product-specs/",
     "https://qcobjects-product-specs.rtfd.io/"
   ],
+  "replacementPatterns": [
+    {
+      "pattern": "^01-product-vision/$",
+      "replacement": "01-product-vision.md"
+    },
+    {
+      "pattern": "^03-core-framework/$",
+      "replacement": "03-core-framework.md"
+    },
+    {
+      "pattern": "^07-app-templates/$",
+      "replacement": "07-app-templates.md"
+    },
+    {
+      "pattern": "^13-diagrams/$",
+      "replacement": "13-diagrams.md"
+    },
+    {
+      "pattern": "^npm-install/$",
+      "replacement": "npm-install.md"
+    },
+    {
+      "pattern": "^npx-create-app/$",
+      "replacement": "npx-create-app.md"
+    },
+    {
+      "pattern": "^centralized-project-builds/$",
+      "replacement": "centralized-project-builds.md"
+    },
+    {
+      "pattern": "^smart-widget-component-class-inference/$",
+      "replacement": "smart-widget-component-class-inference.md"
+    }
+  ],
   "aliveStatusCodes": [200, 301, 302, 307]
 }
