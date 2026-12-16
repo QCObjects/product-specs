@@ -26,7 +26,10 @@ This repo is the source of truth for framework, SDK, CLI, app structure, and the
   `development` links. Self-repo living refs (this repo's own files) MAY track
   `development`.
 - Diagrams as Mermaid code blocks (renderable on GitHub); keep `.mmd` source in `diagrams/`
-- Cross-link docs relatively (`./architecture.md`, not absolute URLs)
+- Cross-link docs relatively (`./architecture.md`, not absolute URLs). Raw HTML
+  `href` attributes MUST use MkDocs directory URLs (`01-product-vision/`), never
+  `.md` targets; `.markdown-link-check.json` maps those URLs back to source files
+  for local validation, and the docs workflow rejects new raw HTML `.md` links.
 - English for all specs; keep filenames kebab-case
 
 ## Git workflow

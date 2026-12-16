@@ -15,6 +15,25 @@ jobs:
         with:
           node-version: 20
       - run: npx --yes markdown-link-check -c .markdown-link-check.json docs/*.md README.md AGENTS.md
+      - name: Reject unrewritten .md targets in raw HTML
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          import sys
+
+          pattern = re.compile(r'href=["\'][^"\']+\.md(?:[?#][^"\']*)?["\']')
+          failures = []
+          for document in Path("docs").rglob("*.md"):
+              for match in pattern.finditer(document.read_text(encoding="utf-8")):
+                  line = document.read_text(encoding="utf-8")[:match.start()].count("\n") + 1
+                  failures.append(f"{document}:{line}: {match.group(0)}")
+
+          if failures:
+              print("Raw HTML links must use MkDocs directory URLs, not .md targets:")
+              print("\n".join(failures))
+              sys.exit(1)
+          PY
 
   schemas:
     runs-on: ubuntu-latest
