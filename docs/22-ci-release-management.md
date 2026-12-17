@@ -29,7 +29,7 @@ the executable truth and the runbook MUST be corrected rather than bypassed.
 |---|---|---|
 | `open-pr-to-development.yml` | CLI and other repositories where present | Opens integration PRs from topic branches into `development`; it is not a release mechanism |
 | `main-pr-source.yml` | Branch protection where present | Requires PRs to `main` to originate from `development` |
-| `ci.yml` | CLI | Runs lint, Jasmine, and full-history secret scanning on integration changes |
+| `ci.yml` | CLI | Runs lint, Jasmine, packed-consumer type-surface verification, and full-history secret scanning on integration changes |
 | `codeql-analysis.yml` | Package repositories | Runs code-security analysis; failures block the affected change |
 | `npmpublish.yml` | Core, SDK, CLI, app template | Builds and tests the tag, publishes with OIDC provenance, then synchronizes release metadata |
 | `docs.yml` | product-specs | Checks links, raw HTML URL rules, schemas, and strict MkDocs builds |
@@ -74,6 +74,15 @@ The tag-triggered `build` job checks out the tag, installs dependencies, builds,
 and tests. `publish-npm` then rebuilds from the tag and publishes with npm OIDC
 trusted publishing (`id-token: write`), never a long-lived `NPM_TOKEN`.
 
+For CLI v2.9.3, both jobs run `npm run test:consumer-types` after their build;
+the second invocation gates the exact publish-job workspace immediately before
+`npm publish`. The probe packs a local tarball, installs it into a fresh consumer
+without repository `paths`, typechecks with `skipLibCheck: false`, and verifies
+packed CJS `build:typescript` invalid/valid exit codes. It uses temporary
+directories and never publishes. A failed probe blocks npm publication and
+release metadata. The executable contract is pinned at
+[`scripts/test-consumer-types.cjs`](https://github.com/QCObjects/qcobjects-cli/blob/v2.9.3/scripts/test-consumer-types.cjs).
+
 Dist-tag routing is:
 
 | Tag form | npm dist-tag | GitHub prerelease flag from the metadata command |
@@ -101,7 +110,7 @@ Equivalent existing releases are no-ops. Different existing metadata fails
 loudly instead of being overwritten. Release notes come from the annotated tag.
 
 The CLI implementation and workflow are pinned at
-[`v2.9.2`](https://github.com/QCObjects/qcobjects-cli/blob/v2.9.2/.github/workflows/npmpublish.yml).
+[`v2.9.3`](https://github.com/QCObjects/qcobjects-cli/blob/v2.9.3/.github/workflows/npmpublish.yml).
 The downstream workflow contracts are pinned at Core
 [`v2.8.4`](https://github.com/QCObjects/QCObjects/blob/v2.8.4/.github/workflows/npmpublish.yml),
 SDK [`v2.7.7`](https://github.com/QCObjects/qcobjects-sdk/blob/v2.7.7/.github/workflows/npmpublish.yml),
@@ -130,6 +139,7 @@ rewrites.
 |---|---|
 | Integration or release-prep CI fails | Do not merge the affected PR |
 | Tag build or test fails | `publish-npm` and `release-metadata` do not run |
+| CLI packed-consumer typecheck or packed CJS smoke check fails | The affected job fails; npm publication and release metadata do not proceed |
 | npm publish fails | No GitHub Release is created; publish a new patch release after correction |
 | Tag is not on current `main` HEAD for automatic execution | Fail without creating metadata |
 | Backfill tag is outside `main` ancestry | Fail without creating metadata |
@@ -154,6 +164,9 @@ rewrites.
 
 - Every shipped tag has a successful build/test and npm OIDC publication before
   metadata creation.
+- CLI packed-consumer verification passes in CI and after the final publish-job
+  rebuild with `skipLibCheck: false`; packed CJS rejects invalid source and
+  accepts valid source before publication.
 - Registry version, tag version, and `package.json` version agree.
 - npm provenance and GitHub Release `target_commitish` name the tagged full SHA.
 - A repeated metadata run is a no-op, and a failed npm publication creates no

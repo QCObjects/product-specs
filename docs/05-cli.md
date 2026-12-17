@@ -82,13 +82,39 @@ rules.
 Core TypeScript diagnostics are fatal, matching its `tsc` pipeline. SDK and PWA
 retain their legacy diagnostic policy: diagnostics are visible, while an
 emit-skipped result is fatal. This distinction is explicit migration behavior,
-not permission to hide diagnostics; strict-policy unification is separate
+not permission to hide diagnostics. The CLI v2.9.3 fatal policy below applies to
+the CLI's own build and generic/frontend commands; it does not implicitly change
+the centralized SDK/PWA policy, whose strict-policy unification remains separate
 build-governance work. Full command contracts and downstream package links are
 in [14-build-scripts-blueprint](./14-build-scripts-blueprint.md); a usage example
 is in [Examples — Centralized project builds](./examples/centralized-project-builds.md).
 Release metadata delegation and its fail-closed provenance checks are specified
 in [21-operational-governance](./21-operational-governance.md), with the complete
 CI process in [22-ci-release-management](./22-ci-release-management.md).
+
+### CLI package declarations and diagnostic gates (normative, CLI v2.9.3+)
+
+The CLI's own `public/types/index.d.ts` MUST be generated from the TypeScript
+source closure with `npm run build:ts-types`; the exact compiler-API emission
+flow and regeneration commands are specified in
+[14-build-scripts-blueprint](./14-build-scripts-blueprint.md) § CLI declaration
+generation. The generated declarations are checked in and shipped, while
+`npm run test:consumer-types` verifies the packed result and MUST NOT be treated
+as a declaration generator.
+
+`transpile.js`, `build:typescript` / `build:ts`, and both frontend package
+builders MUST include configuration, pre-emit, and emit diagnostics. Any
+`DiagnosticCategory.Error` or skipped emission is fatal; warning-only
+diagnostics remain nonfatal. Frontend declaration generation uses
+`declaration: true` and `emitDeclarationOnly: true`, and declaration errors MUST
+stop component asset copying, package-export writes, and successful completion.
+The implementations are pinned at
+[`src/cli-commands-build-typescript.ts`](https://github.com/QCObjects/qcobjects-cli/blob/v2.9.3/src/cli-commands-build-typescript.ts),
+[`src/cli-commands-build-frontend-service.ts`](https://github.com/QCObjects/qcobjects-cli/blob/v2.9.3/src/cli-commands-build-frontend-service.ts),
+and
+[`src/cli-commands-build-frontend-component.ts`](https://github.com/QCObjects/qcobjects-cli/blob/v2.9.3/src/cli-commands-build-frontend-component.ts).
+Process-level valid/invalid and declaration-only fixtures are pinned at
+[`spec/testsTypeScriptBuildSpec.ts`](https://github.com/QCObjects/qcobjects-cli/blob/v2.9.3/spec/testsTypeScriptBuildSpec.ts).
 
 - **Built-in handler records** (`com.qcobjects.backend.microservice.static`):
   `defaultsettings.ts` APPENDS three static routes unconditionally (concat,
@@ -249,9 +275,10 @@ Version lives in the `VERSION` file; commands sync it to `package.json`/git:
   --tags`. There is no double tag push in current code.
   GitHub Actions (tag-triggered publish) repos MUST still set
   `"postversion": "git push"` (branch only) to keep release pushes minimal.
-- Tests: jasmine 3.7, single `spec/testsSpec.ts` asserting `qcobjects` version
-  parity between `peerDependencies` and `devDependencies`; SDK mocked via
-  `tsconfig.jasmine.json` mapping; `stopSpecOnExpectationFailure`,
+- Tests: Jasmine 3.7 specs under `spec/`, including version parity, centralized
+  project builds, release metadata, request pathnames, and real TypeScript
+  command processes with valid/invalid and declaration-only fixtures; SDK mocked
+  via `tsconfig.jasmine.json` mapping; `stopSpecOnExpectationFailure`,
   `failSpecWithNoExpectations`, `random:false`.
 - Lint is permissive (`recommendedTypeChecked` with core `no-unsafe-*`,
   `no-explicit-any`, `no-unused-vars` off); ignores cover `**/*.js`,
@@ -269,6 +296,12 @@ Version lives in the `VERSION` file; commands sync it to `package.json`/git:
 - Real Core, SDK, and PWA `npm run build` delegations succeed without npm
   recursion or downstream postbuild dependencies; repeated Core/SDK declaration
   output is byte-identical.
-- `npm test` (eslint + jasmine) green; `tsc` declaration build emits `public/types`.
+- `npm test` (eslint + Jasmine) is green; `npm run build:ts-types` generates
+  `public/types/index.d.ts` through `transpile.js`, and `npm run build` completes
+  all package modalities.
+- After a full build, `npm run test:consumer-types` typechecks a fresh packed
+  consumer with `skipLibCheck: false` and proves packed CJS invalid/valid exit
+  codes. Invalid source and declaration-only fixtures fail without later-stage
+  success; valid frontend service/component fixtures emit all four artifacts.
 - `v-patch --git` (no `--npm`) produces exactly one tag push via `git tag -a`
   (single push, no duplicate CI).
