@@ -9,7 +9,7 @@ template.
 ## Scope
 
 Applies to `qcobjects-cli`, `qcobjects` (Core), `qcobjects-sdk`, and
-`qcobjectsnewapp` from CLI `v2.9.2`, Core `v2.8.4`, SDK `v2.7.7`, and app
+`qcobjectsnewapp` from CLI `v2.9.3`, Core `v2.8.4`, SDK `v2.7.7`, and app
 template `v2.5.29-ts`. `create-qcobjects` and other follow-on repositories are
 outside the current pilot and MUST NOT be described as adopted.
 
@@ -25,6 +25,13 @@ repositories contain only thin delegation to the installed CLI.
 | SDK (`qcobjects-sdk`) | `qcobjects build:sdk` | `qcobjects github:release` |
 | App template (`qcobjectsnewapp`) | `qcobjects build:pwa` | `qcobjects github:release` |
 
+The CLI repository-owned build includes programmatic declaration generation,
+specified in [14-build-scripts-blueprint](./14-build-scripts-blueprint.md), and
+fatal diagnostic gates, specified in [05-cli](./05-cli.md). Its packed-consumer
+CI/publication verification is specified in
+[22-ci-release-management](./22-ci-release-management.md). These build checks are
+separate from `github:release`, which validates an already-published artifact.
+
 This model has two invariants:
 
 1. **No circular dependency.** The CLI MUST NOT invoke itself through
@@ -34,11 +41,11 @@ This model has two invariants:
    NOT maintain independent implementations.
 
 The release-metadata implementation is pinned at CLI
-[`src/github-release.ts`](https://github.com/QCObjects/qcobjects-cli/blob/v2.9.2/src/github-release.ts),
+[`src/github-release.ts`](https://github.com/QCObjects/qcobjects-cli/blob/v2.9.3/src/github-release.ts),
 with the direct wrapper at
-[`scripts/github-release.cjs`](https://github.com/QCObjects/qcobjects-cli/blob/v2.9.2/scripts/github-release.cjs)
+[`scripts/github-release.cjs`](https://github.com/QCObjects/qcobjects-cli/blob/v2.9.3/scripts/github-release.cjs)
 and Commander registration at
-[`src/cli-commands-github-release.ts`](https://github.com/QCObjects/qcobjects-cli/blob/v2.9.2/src/cli-commands-github-release.ts).
+[`src/cli-commands-github-release.ts`](https://github.com/QCObjects/qcobjects-cli/blob/v2.9.3/src/cli-commands-github-release.ts).
 All three artifacts MUST be present in the published package.
 
 ## Command contract (normative)
@@ -112,7 +119,7 @@ publish jobs. The metadata job then validates the already-published artifact,
 so backfills never republish npm packages.
 
 The anchored CLI workflow is pinned at
-[`qcobjects-cli/.github/workflows/npmpublish.yml`](https://github.com/QCObjects/qcobjects-cli/blob/v2.9.2/.github/workflows/npmpublish.yml).
+[`qcobjects-cli/.github/workflows/npmpublish.yml`](https://github.com/QCObjects/qcobjects-cli/blob/v2.9.3/.github/workflows/npmpublish.yml).
 The downstream equivalents are pinned at Core
 [`v2.8.4`](https://github.com/QCObjects/QCObjects/blob/v2.8.4/.github/workflows/npmpublish.yml),
 SDK [`v2.7.7`](https://github.com/QCObjects/qcobjects-sdk/blob/v2.7.7/.github/workflows/npmpublish.yml),
