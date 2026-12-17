@@ -43,6 +43,46 @@ npm `scripts` in core, SDK, CLI, and templates.
   PWA outputs are `build/` staging plus `public/` static assets, CSS, JS, and
   `sw.js`; its canonical build does not implicitly run `build:ts-types`.
 
+## CLI declaration generation (normative, CLI v2.9.3+)
+
+The CLI package's `public/types/index.d.ts` is a generated artifact, not a
+hand-authored declaration bundle. Its source of truth is the TypeScript source
+closure selected by `tsconfig.d.json`; the generated file is checked in and
+included in the npm package.
+
+```text
+npm run build
+  → npm run build:ts-types
+    → node ./transpile.js tsconfig.d.json
+      → ts.getParsedCommandLineOfConfigFile(...)
+      → ts.createProgram(...)
+      → program.emit()
+      → public/types/index.d.ts
+```
+
+The declaration config extends `tsconfig.json` and sets `declaration: true`,
+`emitDeclarationOnly: true`, and `outFile: "public/types/index.d.ts"`. The later
+`build:ts` stage compiles CJS with declarations disabled, and `build:esbuild`
+produces ESM/browser artifacts; neither is a substitute for `build:ts-types`.
+Use the real regeneration commands:
+
+```shell
+# Declarations only
+npm run build:ts-types
+
+# Declarations, CJS, ESM, and browser artifacts
+npm run build
+```
+
+The implementation and configuration are pinned at CLI
+[`transpile.js`](https://github.com/QCObjects/qcobjects-cli/blob/v2.9.3/transpile.js),
+[`tsconfig.d.json`](https://github.com/QCObjects/qcobjects-cli/blob/v2.9.3/tsconfig.d.json),
+and [`package.json`](https://github.com/QCObjects/qcobjects-cli/blob/v2.9.3/package.json).
+Configuration, pre-emit, and emit diagnostics in the `Error` category, or skipped
+emission, MUST produce a nonzero result before post-processing. Warning-only
+diagnostics remain nonfatal. The shared command-handler policy is pinned at
+[`src/typescript-diagnostics.ts`](https://github.com/QCObjects/qcobjects-cli/blob/v2.9.3/src/typescript-diagnostics.ts).
+
 ## Module modalities (normative)
 
 Sources: `build-esbuild.js` (core), `build-esbuild-esm.js` + `transpile.js`
@@ -54,11 +94,10 @@ Sources: `build-esbuild.js` (core), `build-esbuild-esm.js` + `transpile.js`
 | Per-file CJS | `.ts` → `.js` | `transpile.js` (TS compiler API) over `src/**/*.ts`, unbundled | `require('pkg/path')` → `./public/cjs/*.js` (on-disk `.js`, NOT `.cjs`) |
 | Per-file ESM | `.ts` → `.mjs` | esbuild `bundle:false`, `format:esm`, `platform:"browser"`, `outExtension:{".js":".mjs"}`, `target:node22`, `sourcemap:true`, `keepNames:true` | `import 'pkg/path'` → `./public/esm/*.mjs` |
 | Browser bundle (core repo) | `.ts` entry | esbuild IIFE bundle, `platform:browser` → `public/browser/QCObjects.js` | `<script>` tag (no bundler needed) |
-| Type declarations | `.d.ts` | `tsc -p tsconfig.d.json` → SINGLE `public/types/index.d.ts` (`outFile`, not a dir; no `./types/*` target exists) | `import` type resolution, Deno |
-(No `src/index.cts` / `src/index.mts` bundle entries exist in the CLI repo —
-the npm-script chain is per-file ESM only. The three-format (CJS+ESM+browser)
-build lives in the `build:esbuild` CLI COMMAND and the unwired
-`build-esbuild.js`; wire it or use the command.)
+| Type declarations | `.d.ts` | TypeScript compiler with `tsconfig.d.json`; the CLI runs `node ./transpile.js tsconfig.d.json` with `declaration` + `emitDeclarationOnly` → SINGLE `public/types/index.d.ts` (`outFile`; only that declaration file is emitted, although the exports map contains a `./types/*` mapping) | `import` type resolution, Deno |
+(The CLI repo has no `src/index.cts` / `src/index.mts` bundle entries. Its
+npm-script `build:esbuild` runs `build-esbuild-esm.js` and emits per-file ESM and
+browser IIFE artifacts, not one bundled browser entry.)
 
 - **No TSX/JSX:** zero `.tsx`/`.jsx` files exist in any repo and no JSX transform
   is configured (`tsconfig` has no `jsx` option; esbuild uses the `js` loader).
@@ -80,9 +119,10 @@ build lives in the `build:esbuild` CLI COMMAND and the unwired
 ## Script tables (normative — every repo MUST keep these names/meanings)
 
 Core/SDK/CLI shared: `build`, `build:ts`, `build:ts-types`, `build:browser`
-(= alias for `build:esbuild` in CLI — produces ESM only, NO browser bundle),
-`build:esbuild`, `start` (`qcobjects-shell`), `test:ts-types`
-(`tsc -p tsconfig.jasmine.json`), `test:jasmine` (ts-node + jasmine),
+(= alias for `build:esbuild` in CLI — emits per-file ESM and browser IIFE
+artifacts, not a single browser bundle), `build:esbuild`, `start`
+(`qcobjects-shell`), `test:ts-types`
+(CLI: `node ./transpile.js ./tsconfig.jasmine.json`), `test:jasmine` (ts-node + jasmine),
 `test` (`lint` + jasmine), `lint` (eslint `src/**/*.ts --fix`),
 `coverage` (TEMPLATE-ONLY — core/CLI have no `coverage` script; template runs
 nyc lcov+text over `npm run test`), `preversion`
@@ -93,6 +133,16 @@ except tag-triggered-publish repos, see below), `sync`
 `cli:help`, `tree`, `generate-readme-pdf` (markdown-pdf Letter → README.pdf +
 README-es.pdf, then uninstall — NOTE: `README-es.md` source is absent from the
 CLI repo, so the second half fails on clean checkout).
+
+CLI-only from v2.9.3, `test:consumer-types` runs
+`node ./scripts/test-consumer-types.cjs`. After a full build, it packs the local
+artifacts without running package scripts, installs that tarball into a fresh
+consumer without repository `paths`, and typechecks with `skipLibCheck: false`.
+It also verifies that packed CJS `build:typescript` exits nonzero for invalid
+source and zero for valid source. This is an entry-point smoke gate, not
+exhaustive validation of every exported type. The probe uses temporary
+directories, never publishes, and is pinned at
+[`scripts/test-consumer-types.cjs`](https://github.com/QCObjects/qcobjects-cli/blob/v2.9.3/scripts/test-consumer-types.cjs).
 
 The canonical top-level `build` scripts are thin delegations, pinned at
 [Core `v2.8.2`](https://github.com/QCObjects/QCObjects/blob/v2.8.2/package.json),
@@ -319,6 +369,13 @@ Releases MUST go through `npm version`, not a hand-edited bump.
 - After a clean, lockfile-compatible install, `npm run build` delegates to and
   succeeds through `build:core`, `build:sdk`, and `build:pwa` in their respective
   repositories; the CLI's own test and full-build suite also passes.
+- CLI `npm run build:ts-types` regenerates `public/types/index.d.ts` through the
+  compiler API. Configuration/pre-emit/emit errors fail `transpile.js` and
+  `build:typescript`; valid source succeeds and warning-only diagnostics do not
+  fail the build.
+- After the CLI full build, `npm run test:consumer-types` passes with
+  `skipLibCheck: false`, and its packed CJS invalid/valid fixtures exit nonzero
+  and zero respectively.
 - `qcobjects --help` lists all three commands, and each command's `--help`
   confirms the no-argument CWD contract from the packed/published CLI artifact.
 - Core and SDK `public/cjs`, `public/esm`, `public/browser`, and `public/types`

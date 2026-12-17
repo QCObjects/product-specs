@@ -168,6 +168,19 @@ export default { MyComponent };
 - The browser (IIFE) bundle global defaults to `QCObjectsComponent` for component
   packages and `QCObjectsService` for service packages; `--global-name`
   overrides it.
+- Both builders generate declarations programmatically: initial TypeScript
+  compilation uses `ts.createProgram(...)` and `program.emit()`, then a separate
+  declaration program emits with `declaration: true`, `emitDeclarationOnly: true`,
+  and `outDir: "public/types"`. The declaration file is therefore derived from
+  package sources, not maintained as an independent handwritten API.
+- From CLI v2.9.3, configuration, pre-emit, and emit `Error` diagnostics or
+  skipped emission MUST fail both compilation and declaration generation.
+  Compilation errors stop bundling; declaration errors stop component asset
+  copying, `--write-exports` package changes, and successful completion.
+  Warning-only diagnostics remain nonfatal. Implementations are pinned at
+  [`build:frontend-service`](https://github.com/QCObjects/qcobjects-cli/blob/v2.9.3/src/cli-commands-build-frontend-service.ts)
+  and
+  [`build:frontend-component`](https://github.com/QCObjects/qcobjects-cli/blob/v2.9.3/src/cli-commands-build-frontend-component.ts).
 
 ## App consumption contract (normative)
 
@@ -266,6 +279,11 @@ print([s for s in d['sources'] if 'my-component-package' in s])"
   `qcobjects build:frontend-component tsconfig.json --write-exports`, copies
   `src/assets/` into `public/assets/`, and its `package.json` has no `browser`
   field.
+- Valid service/component fixtures emit CJS, ESM, browser, and generated
+  declaration artifacts. A declaration-only `TS4094` fixture exits nonzero for
+  both builders, with no component asset copy or success result.
+- Source ordering places `--write-exports` after the fatal declaration gate, so
+  a declaration failure cannot rewrite the component package's exports map.
 - A consuming app installs the package in `dependencies`, imports it once from
   its entry point, and its bundle contains the package classes with `qcobjects`
   bundled exactly once.
