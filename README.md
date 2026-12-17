@@ -3,6 +3,7 @@
 [![docs](https://github.com/QCObjects/product-specs/actions/workflows/docs.yml/badge.svg)](https://github.com/QCObjects/product-specs/actions/workflows/docs.yml)
 [![pages](https://github.com/QCObjects/product-specs/actions/workflows/pages.yml/badge.svg)](https://github.com/QCObjects/product-specs/actions/workflows/pages.yml)
 [![Documentation Status](https://readthedocs.org/projects/qcobjects-product-specs/badge/?version=latest)](https://readthedocs.org/projects/qcobjects-product-specs/)
+[![FOSSA Status](https://app.fossa.com/api/projects/git%2Bgithub.com%2FQCObjects%2Fproduct-specs.svg?type=shield)](https://app.fossa.com/projects/git%2Bgithub.com%2FQCObjects%2Fproduct-specs?ref=badge_shield)
 
 **Source of truth** for the QCObjects ecosystem: framework, SDK, CLI, resulting app
 structure, templates, conventions, and the unified v3.0 vision.
@@ -47,3 +48,7 @@ installs, components, services, microservices, splashscreen, templates).
 > Specs 01–14 describe the **current** framework. Spec 15 describes **where it is going**
 > and how to plan the transition. When they conflict, 15 governs the direction and
 > the affected 01–14 spec MUST be updated in the same PR.
+
+
+## License
+[![FOSSA Status](https://app.fossa.com/api/projects/git%2Bgithub.com%2FQCObjects%2Fproduct-specs.svg?type=large)](https://app.fossa.com/projects/git%2Bgithub.com%2FQCObjects%2Fproduct-specs?ref=badge_large)
