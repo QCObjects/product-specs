@@ -44,11 +44,12 @@ Pages deploys from `main`; RTD tracks the default branch.
 ```bash
 npx --yes markdown-link-check docs/*.md README.md AGENTS.md
 for f in schemas/examples/*.json; do npx --yes ajv-cli validate -s schemas/config.schema.json -d "$f" --strict=false; done
-python -m venv .venv
-.venv/bin/pip install -r docs/requirements.txt
-.venv/bin/python -m zensical build --strict
-.venv/bin/zensical serve   # local preview at http://127.0.0.1:8000
-# Rollback verification with Material for MkDocs:
-.venv/bin/pip install -r docs/requirements-mkdocs.txt
-.venv/bin/mkdocs build --strict
+python -m venv .venv/zensical
+.venv/zensical/bin/pip install -r docs/requirements.txt
+.venv/zensical/bin/python -m zensical build --strict
+.venv/zensical/bin/zensical serve   # local preview at http://127.0.0.1:8000
+# Rollback verification in an isolated environment (Pymdown requirements differ):
+python -m venv .venv/mkdocs
+.venv/mkdocs/bin/pip install -r docs/requirements-mkdocs.txt
+.venv/mkdocs/bin/mkdocs build --strict
 ```
