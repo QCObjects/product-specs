@@ -46,7 +46,7 @@ npx --yes markdown-link-check docs/*.md README.md AGENTS.md
 for f in schemas/examples/*.json; do npx --yes ajv-cli validate -s schemas/config.schema.json -d "$f" --strict=false; done
 python -m venv .venv
 .venv/bin/pip install -r docs/requirements.txt
-.venv/bin/zensical build --strict
+.venv/bin/python -m zensical build --strict
 .venv/bin/zensical serve   # local preview at http://127.0.0.1:8000
 # Rollback verification with Material for MkDocs:
 .venv/bin/pip install -r docs/requirements-mkdocs.txt

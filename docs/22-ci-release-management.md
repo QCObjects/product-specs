@@ -43,14 +43,15 @@ subrepository. Each repository owns its workflow definitions.
 
 Product-specs uses `zensical==0.1.7` for production documentation builds. The
 shared `mkdocs.yml` retains `theme.variant: classic` and `strict: true`, so
-`zensical build --strict` is the production command while `mkdocs build --strict`
-remains a rollback check with `mkdocs-material==9.5.34`. `mkdocs.yml` is a
-compatibility format, not a requirement to migrate to MkDocs 2.0.
+`python -m zensical build --strict` is the production command while
+`mkdocs build --strict` remains a rollback check with
+`mkdocs-material==9.5.34`. `mkdocs.yml` is a compatibility format, not a
+requirement to migrate to MkDocs 2.0.
 
 The `docs.yml` workflow MUST run both builders. The `pages.yml` workflow MUST use
 Zensical for deployment. Read the Docs MUST use an explicit `build.jobs` pipeline
-that installs `docs/requirements.txt`, runs `zensical build --strict`, and copies
-`site/` into `$READTHEDOCS_OUTPUT/html`. Production dependencies live in
+that installs `docs/requirements.txt`, runs `python -m zensical build --strict`,
+and copies `site/` into `$READTHEDOCS_OUTPUT/html`. Production dependencies live in
 `docs/requirements.txt`; rollback-only dependencies live in
 `docs/requirements-mkdocs.txt`.
 

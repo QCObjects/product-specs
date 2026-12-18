@@ -11,6 +11,6 @@ build:
       - python -m pip install -r docs/requirements.txt
     build:
       html:
-        - zensical build --strict
+        - python -m zensical build --strict
         - mkdir -p $READTHEDOCS_OUTPUT/html
         - cp -a site/* $READTHEDOCS_OUTPUT/html/
