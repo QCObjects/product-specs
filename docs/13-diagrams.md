@@ -120,7 +120,8 @@ Source: [`diagrams/component-layout.mmd`](https://github.com/QCObjects/product-s
 
 - `npx --yes @mermaid-js/mermaid-cli -i diagrams/ecosystem.mmd` renders without errors.
 - Same check MUST pass for every other `.mmd` in `diagrams/` when the set changes.
-- MkDocs MUST load the pinned Mermaid renderer and `docs/javascripts/mermaid-init.js`.
+- The documentation build MUST load the pinned Mermaid renderer and
+  `docs/javascripts/mermaid-init.js`, regardless of the site generator.
   The initializer MUST extract the source from SuperFences' `<code>` wrappers,
   create all output containers before rendering, and leave source text in place
   if a render fails. Every diagram MUST produce an SVG without a Mermaid error

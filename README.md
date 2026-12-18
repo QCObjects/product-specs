@@ -9,7 +9,7 @@
 structure, templates, conventions, and the unified v3.0 vision.
 
 **Published docs:** [GitHub Pages](https://qcobjects.github.io/product-specs/) (from `main`)
-· [Read the Docs](https://qcobjects-product-specs.rtfd.io/) · local preview via `mkdocs serve`.
+· [Read the Docs](https://qcobjects-product-specs.rtfd.io/) · local preview via `zensical serve`.
 
 One document per product foundation. Each spec is normative (RFC 2119 `MUST` /
 `SHOULD` / `MAY`) with an explicit Verification section so future plans can be

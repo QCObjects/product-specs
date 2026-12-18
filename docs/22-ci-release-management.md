@@ -32,12 +32,32 @@ the executable truth and the runbook MUST be corrected rather than bypassed.
 | `ci.yml` | CLI | Runs lint, Jasmine, packed-consumer type-surface verification, and full-history secret scanning on integration changes |
 | `codeql-analysis.yml` | Package repositories | Runs code-security analysis; failures block the affected change |
 | `npmpublish.yml` | Core, SDK, CLI, app template | Builds and tests the tag, publishes with OIDC provenance, then synchronizes release metadata |
-| `docs.yml` | product-specs | Checks links, raw HTML URL rules, schemas, and strict MkDocs builds |
+| `docs.yml` | product-specs | Checks links, raw HTML URL rules, schemas, and strict Zensical plus Material rollback builds |
 | `pages.yml` | product-specs | Deploys the documentation site from `main`; it is not an npm publication |
 | `static.yml` | Repositories where present | Deploys static content and is separate from npm provenance |
 
 Workspace-scaffolding workflows MUST NOT be assumed to exist in every
 subrepository. Each repository owns its workflow definitions.
+
+## Documentation builder (normative, product-specs v1.4.0+)
+
+Product-specs uses `zensical==0.1.7` for production documentation builds. The
+shared `mkdocs.yml` retains `theme.variant: classic` and `strict: true`, so
+`python -m zensical build --strict` is the production command while
+`mkdocs build --strict` remains a rollback check with
+`mkdocs-material==9.5.34`. `mkdocs.yml` is a compatibility format, not a
+requirement to migrate to MkDocs 2.0.
+
+The `docs.yml` workflow MUST run both builders. The `pages.yml` workflow MUST use
+Zensical for deployment. Read the Docs MUST use an explicit `build.jobs` pipeline
+that installs `docs/requirements.txt`, runs `python -m zensical build --strict`,
+and copies `site/` into `$READTHEDOCS_OUTPUT/html`. Production dependencies live in
+`docs/requirements.txt`; rollback-only dependencies live in
+`docs/requirements-mkdocs.txt`.
+
+Browser Mermaid rendering, site search, Read the Docs output, and GitHub Pages
+behavior are cutover acceptance checks. A successful static build alone is not
+sufficient evidence of a complete migration.
 
 ## Integration and release sequence (normative)
 
@@ -173,4 +193,4 @@ rewrites.
   release.
 - Manual backfill does not invoke `npm publish`.
 - All pinned workflow links resolve, and product-specs links, schemas, strict
-  MkDocs, and Read the Docs checks pass.
+  Zensical and Material rollback builds, and Read the Docs checks pass.

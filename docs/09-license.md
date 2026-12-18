@@ -105,4 +105,5 @@ npm view qcobjectsnewapp@2.5.30-ts license
 - The full new-app suite passes (8 specs, 0 failures), including the two
   dependency-contract regressions, and its default lockfile contains no Admin,
   SQLite, Lighthouse, `parse-cache-control`, or `import-in-the-middle` entries.
-- Product-specs link checks, schemas, strict MkDocs, and Read the Docs pass.
+- Product-specs link checks, schemas, strict documentation builds, and Read the
+  Docs pass.
