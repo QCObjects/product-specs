@@ -61,5 +61,5 @@ demonstrates.
 These pages are examples, not replacements for the specifications. Normative
 requirements remain in the linked spec documents. The Examples navigation MUST
 include this overview before individual examples, and every example link MUST
-remain valid under `mkdocs build --strict` and the repository markdown link
+remain valid under `zensical build --strict` and the repository markdown link
 check.

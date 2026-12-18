@@ -6,15 +6,16 @@ This repo is the source of truth for framework, SDK, CLI, app structure, and the
 ## Structure
 
 - `docs/` — one Markdown file per product foundation (nav in `mkdocs.yml`)
-  + `docs/index.md` (site home), `docs/requirements.txt` (MkDocs deps)
+  + `docs/index.md` (site home), `docs/requirements.txt` (Zensical production),
+    `docs/requirements-mkdocs.txt` (Material rollback)
   + `docs/examples/` — full snippet pages extracted from `svg-code-examples/`
     (nav `Examples` section; one page per animation source)
 - `schemas/` — JSON Schemas + `schemas/examples/*.json` fixtures (CI-validated)
 - `svg-code-examples/` — animated SVG sources + `extracted/*.code.txt`
   (feeds `docs/examples/`; keep sources, regenerate on change)
 - `diagrams/` — Mermaid sources (`.mmd`) + rendered SVGs
-- `mkdocs.yml` — MkDocs Material site config (`strict: true`)
-- `.readthedocs.yaml` — RTD indexing config (MkDocs backend)
+- `mkdocs.yml` — shared MkDocs-compatible config (`variant: classic`, `strict: true`)
+- `.readthedocs.yaml` — RTD indexing config (custom `build.jobs` with Zensical)
 - No build, no dependencies, no runtime code
 
 ## Conventions
@@ -27,7 +28,7 @@ This repo is the source of truth for framework, SDK, CLI, app structure, and the
   `development`.
 - Diagrams as Mermaid code blocks (renderable on GitHub); keep `.mmd` source in `diagrams/`
 - Cross-link docs relatively (`./architecture.md`, not absolute URLs). Raw HTML
-  `href` attributes MUST use MkDocs directory URLs (`01-product-vision/`), never
+  `href` attributes MUST use documentation directory URLs (`01-product-vision/`), never
   `.md` targets; `.markdown-link-check.json` maps those URLs back to source files
   for local validation, and the docs workflow rejects new raw HTML `.md` links.
 - English for all specs; keep filenames kebab-case
@@ -43,6 +44,11 @@ Pages deploys from `main`; RTD tracks the default branch.
 ```bash
 npx --yes markdown-link-check docs/*.md README.md AGENTS.md
 for f in schemas/examples/*.json; do npx --yes ajv-cli validate -s schemas/config.schema.json -d "$f" --strict=false; done
-pip install -r docs/requirements.txt && mkdocs build --strict
-mkdocs serve   # local preview at http://127.0.0.1:8000
+python -m venv .venv
+.venv/bin/pip install -r docs/requirements.txt
+.venv/bin/zensical build --strict
+.venv/bin/zensical serve   # local preview at http://127.0.0.1:8000
+# Rollback verification with Material for MkDocs:
+.venv/bin/pip install -r docs/requirements-mkdocs.txt
+.venv/bin/mkdocs build --strict
 ```

@@ -30,7 +30,7 @@ jobs:
                   failures.append(f"{document}:{line}: {match.group(0)}")
 
           if failures:
-              print("Raw HTML links must use MkDocs directory URLs, not .md targets:")
+              print("Raw HTML links must use documentation directory URLs, not .md targets:")
               print("\n".join(failures))
               sys.exit(1)
           PY
@@ -49,6 +49,17 @@ jobs:
           done
 
   mkdocs:
+    name: Material rollback
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r docs/requirements-mkdocs.txt
+      - run: mkdocs build --strict
+
+  zensical:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -56,4 +67,4 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r docs/requirements.txt
-      - run: mkdocs build --strict
+      - run: zensical build --strict
