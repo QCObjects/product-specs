@@ -79,4 +79,5 @@ specified in [22-ci-release-management](./22-ci-release-management.md).
 ## Verification
 
 - Pushing a `v9.9.9-beta` test tag on a fork publishes only under `beta`.
-- Branch protection shows required checks: lint, test, build (+ docs/schemas/mkdocs here).
+- Branch protection shows required checks: lint, test, build
+  (+ docs/schemas/Zensical and Material rollback here).

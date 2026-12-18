@@ -6,6 +6,7 @@ edit_uri: edit/development/docs/
 
 theme:
   name: material
+  variant: classic
   features:
     - navigation.tabs
     - navigation.sections

@@ -119,5 +119,5 @@ load the `layout-basic` template by name instead of failing with
    `StudioEditor`.
 6. Core verification: `npm test` and `npm run build` pass, including the smart
    widget inference specifications.
-7. Documentation verification: `mkdocs build --strict` and the repository
+7. Documentation verification: `python -m zensical build --strict` and the repository
    markdown link check pass.
